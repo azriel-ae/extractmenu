@@ -1,0 +1,21 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const utils = require("../public/csv-utils.js");
+const source = readFileSync("reference/MENU MEMESAN.xlsx - MENU BARU WONG SOLO(EXCLUDE).csv", "utf8").replace(/^\uFEFF/, "");
+const rows = source.trim().split(/\r?\n/);
+const parsed = rows.slice(1).map((line) => { const cells=[]; let cell="", quoted=false; for(let i=0;i<line.length;i++){const c=line[i]; if(c==='"'&&quoted&&line[i+1]==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){cells.push(cell);cell="";}else cell+=c;}cells.push(cell);return cells;});
+const items = parsed.map((r)=>({kategori:r[0],Nama_Produk:r[1],harga:r[3]}));
+const csv = utils.buildCsv(items,{taxMode:"exclude",useExcelFormulas:false});
+const outputRows = csv.split("\r\n");
+if (outputRows.length !== rows.length) throw new Error(`Jumlah baris berubah: source ${rows.length}, output ${outputRows.length}`);
+if (outputRows[0] !== "kategori,Nama_Produk,item_code,dpp,Pajak 10%,Harga setelah pajak,non_tax") throw new Error("Header CSV tidak cocok.");
+console.log(`CSV regression OK: ${parsed.length} products, ${outputRows.length - 1} output rows.`);
+
+const exclude = utils.calculateTaxColumns(33000, "exclude");
+const include = utils.calculateTaxColumns(36300, "include");
+if (exclude.dpp !== 33000 || exclude.pajak !== 3300 || exclude.hargaSetelahPajak !== 36300) throw new Error("Kalkulasi Exclude PPN tidak sesuai.");
+if (include.dpp !== 33000 || include.pajak !== 3300 || include.hargaSetelahPajak !== 36300) throw new Error("Kalkulasi Include PPN tidak sesuai.");
+const formula = utils.buildCsv([{kategori:"PAKET",Nama_Produk:"Ayam Bakar",harga:33000}],{taxMode:"exclude",useExcelFormulas:true});
+if (!formula.includes("=D2*0.1") || !formula.includes("=D2+E2")) throw new Error("Rumus Excel tidak sesuai.");
+console.log("Tax and Excel formula regression OK.");
