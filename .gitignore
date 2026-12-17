@@ -1,7 +1,11 @@
-node_modules
+/node_modules
 .next
 .vercel
 .env
 .env.*
 !.env.example
 dist
+# Client bundles are compiled from client/*.ts by `tsc -p tsconfig.client.json`
+public/app.js
+public/csv-utils.js
+public/bootstrap.js
