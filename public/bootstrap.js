@@ -29,5 +29,5 @@
         alert.classList.add('is-error');
       }
     }
-  })
+  })();
 })();
