@@ -1,155 +1,171 @@
 <div class="app-shell">
-    <header class="workspace-header">
-      <div class="brand-lockup"><span class="brand-mark">M</span><span>MENU / STUDIO</span></div>
-      <div class="header-meta"><span class="status-dot"></span><span>DOCUMENT WORKSPACE</span></div>
-      <div class="header-copy"><p class="eyebrow">MENU DATA WORKSPACE <span>—</span> 01</p><h1>From menu to<br><em>structured data.</em></h1><p class="header-description">Ekstrak, periksa, dan siapkan data menu restoran dalam satu alur kerja yang rapi.</p></div>
-      <div class="header-index"><span>EXTRACT</span><strong>01—03</strong><span>REVIEW / EXPORT</span></div>
-    </header>
-    <!-- Notification banner -->
-    <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite">
-      <span id="alertMessage"></span>
-      <button type="button" id="closeAlertBtn" class="icon-btn" aria-label="Tutup notifikasi">&times;</button>
+  <header class="workspace-header">
+    <div class="brand-lockup">
+      <span class="brand-mark">M</span>
+      <span>EKSTRAKSI MENU</span>
     </div>
-<!-- Upload Dropzone -->
-    <section class="card upload-card">
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Area unggah gambar atau PDF menu">
-        <input
-          type="file"
-          id="fileInput"
-          multiple
-          hidden
-          accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.heic,.heif,.tif,.tiff,.pdf,image/*,application/pdf"
-        />
-        <div class="dropzone-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-        </div>
-        <p class="dropzone-title">Lepaskan dokumen menu di sini</p>
-        <p class="dropzone-sub">
-          Pilih file atau seret ke area ini. Tempel gambar langsung dengan Ctrl + V. PDF akan dipisah otomatis per halaman.
-        </p>
+    <div class="header-meta">
+      <span class="status-dot"></span>
+      <span>SIAP DIGUNAKAN</span>
+    </div>
+    <div class="header-copy">
+      <p class="eyebrow">EKSTRAKSI DATA MENU</p>
+      <h1>Dari menu menjadi<br /><em>data terstruktur.</em></h1>
+      <p class="header-description">
+        Ekstrak, periksa, dan siapkan data menu restoran dalam satu alur kerja yang rapi.
+      </p>
+    </div>
+  </header>
+
+  <!-- Notification banner -->
+  <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite">
+    <span id="alertMessage"></span>
+    <button type="button" id="closeAlertBtn" class="icon-btn" aria-label="Tutup notifikasi">&times;</button>
+  </div>
+
+  <!-- Upload dropzone -->
+  <section class="card upload-card">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Area unggah gambar atau PDF menu">
+      <input
+        type="file"
+        id="fileInput"
+        multiple
+        hidden
+        accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg,.heic,.heif,.tif,.tiff,.pdf,image/*,application/pdf"
+      />
+      <div class="dropzone-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
       </div>
-    </section>
+      <p class="dropzone-title">Lepaskan dokumen menu di sini</p>
+      <p class="dropzone-sub">
+        Pilih file atau seret ke area ini. Tempel gambar langsung dengan Ctrl + V. PDF akan dipisah otomatis per halaman.
+      </p>
+    </div>
+  </section>
 
-    <!-- Queue / Pages Section -->
-    <section id="queueSection" class="card queue-card hidden" aria-label="Antrean file dan halaman">
-      <div class="section-header">
-        <div>
-          <h2>Antrean Halaman &amp; Gambar</h2>
-          <p id="queueSummary" class="section-sub">0 item</p>
-        </div>
-        <div class="action-bar">
-          <button type="button" id="addMoreBtn" class="btn btn-secondary btn-sm">+ Tambah File</button>
-          <button type="button" id="clearQueueBtn" class="btn btn-ghost btn-sm">Bersihkan</button>
-          <button type="button" id="cancelBtn" class="btn btn-danger btn-sm hidden">Batal</button>
-          <button type="button" id="extractBtn" class="btn btn-primary">Ekstrak Menu</button>
-        </div>
+  <!-- Queue / pages section -->
+  <section id="queueSection" class="card queue-card hidden" aria-label="Antrean file dan halaman">
+    <div class="section-header">
+      <div>
+        <h2>Antrean Halaman &amp; Gambar</h2>
+        <p id="queueSummary" class="section-sub">0 item</p>
       </div>
-
-      <div id="progressWrap" class="progress-wrap hidden">
-        <div class="progress-meta">
-          <span id="progressText">Memproses...</span>
-          <span id="progressPercent">0%</span>
-        </div>
-        <div class="progress-track">
-          <div id="progressBar" class="progress-bar" style="width: 0%"></div>
-        </div>
+      <div class="action-bar">
+        <button type="button" id="addMoreBtn" class="btn btn-secondary btn-sm">+ Tambah File</button>
+        <button type="button" id="clearQueueBtn" class="btn btn-ghost btn-sm">Bersihkan</button>
+        <button type="button" id="cancelBtn" class="btn btn-danger btn-sm hidden">Batal</button>
+        <button type="button" id="extractBtn" class="btn btn-primary">Ekstrak Menu</button>
       </div>
+    </div>
 
-      <div id="pageGrid" class="page-grid"></div>
-    </section>
+    <div id="progressWrap" class="progress-wrap hidden">
+      <div class="progress-meta">
+        <span id="progressText">Memproses...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+      </div>
+    </div>
 
-    <!-- Results Section -->
-    <section id="resultsSection" class="card results-card hidden" aria-label="Hasil ekstraksi menu">
-      <div class="section-header">
-        <div>
-          <h2>Hasil Ekstraksi</h2>
-          <p id="resultsSummary" class="section-sub">0 produk &middot; 0 kategori</p>
-        </div>
-        <div class="results-controls">
-          <div class="segmented" role="group" aria-label="Mode perhitungan pajak">
-            <button type="button" id="taxModeExcludeBtn" class="seg-btn active" data-tax-mode="exclude" aria-pressed="true">Exclude PPN</button>
-            <button type="button" id="taxModeIncludeBtn" class="seg-btn" data-tax-mode="include" aria-pressed="false">Include PPN</button>
+    <div id="pageGrid" class="page-grid"></div>
+  </section>
+
+  <!-- Results section -->
+  <section id="resultsSection" class="card results-card hidden" aria-label="Hasil ekstraksi menu">
+    <div class="section-header">
+      <div>
+        <h2>Hasil Ekstraksi</h2>
+        <p id="resultsSummary" class="section-sub">0 produk &middot; 0 kategori</p>
+      </div>
+      <div class="results-controls">
+        <div class="tax-mode-field">
+          <span class="tax-mode-label" id="taxModeLabel">Pajak</span>
+          <div class="segmented" role="group" aria-labelledby="taxModeLabel">
+            <button type="button" id="taxModeExcludeBtn" class="seg-btn active" data-tax-mode="exclude" aria-pressed="true">Exclude</button>
+            <button type="button" id="taxModeIncludeBtn" class="seg-btn" data-tax-mode="include" aria-pressed="false">Include</button>
           </div>
-          <label class="checkbox-label">
-            <input type="checkbox" id="groupCategoryCheckbox" checked />
-            <span>Gabungkan kategori sama</span>
-          </label>
-          <label class="checkbox-label" title="Ekspor kolom pajak sebagai rumus Excel (=D2*0.1, =F2/11, dll.) alih-alih angka hasil hitung">
-            <input type="checkbox" id="excelFormulaCheckbox" />
-            <span>Rumus Excel</span>
-          </label>
-          <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Tambah Baris</button>
         </div>
-      </div>
-
-      <div id="formulaInfoStrip" class="info-strip">
-        Mode <strong>Exclude PPN</strong>: <code>dpp</code> = Harga menu, <code>Pajak 10%</code> = <code>D2*0.1</code>,
-        <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.
-      </div>
-
-      <div class="tabs-bar">
-        <div class="tabs" role="tablist">
-          <button type="button" id="tabTableBtn" class="tab-btn active" role="tab" aria-selected="true">
-            Tabel (Edit)
-          </button>
-          <button type="button" id="tabCsvBtn" class="tab-btn" role="tab" aria-selected="false">
-            Preview CSV
-          </button>
-        </div>
-        <div class="export-actions">
-          <button type="button" id="copyCsvBtn" class="btn btn-secondary btn-sm">Salin CSV</button>
-          <button type="button" id="downloadCsvBtn" class="btn btn-primary btn-sm">Download .csv</button>
-        </div>
-      </div>
-
-      <!-- Editable Table View -->
-      <div id="tablePanel" class="tab-panel">
-        <div class="table-wrap">
-          <table id="resultTable">
-            <thead>
-              <tr>
-                <th class="col-code">item_code</th>
-                <th class="col-cat">kategori</th>
-                <th class="col-name">Nama_Produk</th>
-                <th class="col-dpp th-input-col" id="thDpp">dpp (Harga Menu)</th>
-                <th class="col-tax">Pajak 10%</th>
-                <th class="col-after" id="thAfterTax">Harga setelah pajak (D+E)</th>
-                <th class="col-src">Sumber</th>
-                <th class="col-act" aria-label="Aksi"></th>
-              </tr>
-            </thead>
-            <tbody id="resultTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Raw CSV Preview View -->
-      <div id="csvPanel" class="tab-panel hidden">
-        <pre id="csvPreview" class="csv-preview"></pre>
-      </div>
-    </section>
-  </div>
-
-  <!-- Lightbox Modal for source preview -->
-  <div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau gambar sumber">
-    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
-    <div class="lightbox-content">
-      <div class="lightbox-header">
-        <span id="lightboxTitle">Pratinjau</span>
-        <button type="button" id="lightboxCloseBtn" class="icon-btn" aria-label="Tutup pratinjau">&times;</button>
-      </div>
-      <div class="lightbox-body">
-        <img id="lightboxImg" src="" alt="Pratinjau halaman menu" />
+        <label class="checkbox-label">
+          <input type="checkbox" id="groupCategoryCheckbox" checked />
+          <span>Gabungkan kategori sama</span>
+        </label>
+        <label class="checkbox-label" title="Ekspor kolom pajak sebagai rumus Excel (=D2*0.1, =F2/11, dll.) alih-alih angka hasil hitung">
+          <input type="checkbox" id="excelFormulaCheckbox" />
+          <span>Rumus Excel</span>
+        </label>
+        <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Tambah Baris</button>
       </div>
     </div>
-  </div>
 
-  <!-- External pure-browser format decoders (classic scripts so file:// works without CORS module errors) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+    <div id="formulaInfoStrip" class="info-strip">
+      Mode <strong>Exclude</strong> (harga menu belum termasuk pajak): <code>dpp</code> = Harga menu, <code>Pajak 10%</code> = <code>D2*0.1</code>,
+      <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.
+    </div>
+
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabTableBtn" class="tab-btn active" role="tab" aria-selected="true">
+          Tabel (Edit)
+        </button>
+        <button type="button" id="tabCsvBtn" class="tab-btn" role="tab" aria-selected="false">
+          Pratinjau CSV
+        </button>
+      </div>
+      <div class="export-actions">
+        <button type="button" id="copyCsvBtn" class="btn btn-secondary btn-sm">Salin CSV</button>
+        <button type="button" id="downloadCsvBtn" class="btn btn-primary btn-sm">Unduh .csv</button>
+      </div>
+    </div>
+
+    <!-- Editable table view -->
+    <div id="tablePanel" class="tab-panel">
+      <div class="table-wrap">
+        <table id="resultTable">
+          <thead>
+            <tr>
+              <th class="col-code">item_code</th>
+              <th class="col-cat">kategori</th>
+              <th class="col-name">Nama_Produk</th>
+              <th class="col-dpp th-input-col" id="thDpp">dpp (Harga Menu)</th>
+              <th class="col-tax">Pajak 10%</th>
+              <th class="col-after" id="thAfterTax">Harga setelah pajak (D+E)</th>
+              <th class="col-src">Sumber</th>
+              <th class="col-act" aria-label="Aksi"></th>
+            </tr>
+          </thead>
+          <tbody id="resultTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Raw CSV preview view -->
+    <div id="csvPanel" class="tab-panel hidden">
+      <pre id="csvPreview" class="csv-preview"></pre>
+    </div>
+  </section>
+</div>
+
+<!-- Lightbox modal for source preview -->
+<div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau gambar sumber">
+  <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+  <div class="lightbox-content">
+    <div class="lightbox-header">
+      <span id="lightboxTitle">Pratinjau</span>
+      <button type="button" id="lightboxCloseBtn" class="icon-btn" aria-label="Tutup pratinjau">&times;</button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="Pratinjau halaman menu" />
+    </div>
+  </div>
+</div>
+
+<!-- External pure-browser format decoders (classic scripts so file:// works without CORS module errors) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
