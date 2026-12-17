@@ -3,7 +3,7 @@
 
   const Utils = window.MenuUtils;
   if (!Utils) {
-    throw new Error('MenuUtils (csv-utils.js) tidak ditemukan.');
+    throw new Error('MenuUtils (csv-utils.js) not found.');
   }
 
   if (window.pdfjsLib?.GlobalWorkerOptions) {
@@ -70,7 +70,6 @@
     taxModeButtons: Array.from(document.querySelectorAll('[data-tax-mode]')),
     groupCategoryCheckbox: document.getElementById('groupCategoryCheckbox'),
     excelFormulaCheckbox: document.getElementById('excelFormulaCheckbox'),
-    formulaInfoStrip: document.getElementById('formulaInfoStrip'),
     thDpp: document.getElementById('thDpp'),
     thAfterTax: document.getElementById('thAfterTax'),
     addRowBtn: document.getElementById('addRowBtn'),
@@ -133,7 +132,7 @@
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Gagal membaca data file.'));
+      reader.onerror = () => reject(new Error('Failed to read file data.'));
       reader.readAsDataURL(blob);
     });
   }
@@ -172,7 +171,7 @@
       const img = await new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error('Gagal mendekode gambar via Image.'));
+        image.onerror = () => reject(new Error('Failed to decode image.'));
         image.src = url;
       });
       return img;
@@ -247,15 +246,15 @@
 
         pages.push({
           id: genId('page'),
-          fileName: `${file.name} (Hal ${pageNum}/${total})`,
-          sourceLabel: `${baseName} · H${pageNum}`,
+          fileName: `${file.name} (p.${pageNum}/${total})`,
+          sourceLabel: `${baseName} · p${pageNum}`,
           baseName,
           mimeType: jpeg.mimeType,
           base64: jpeg.base64,
           previewUrl: jpeg.previewUrl,
           checked: true,
           status: 'pending',
-          statusText: 'Siap',
+          statusText: 'Ready',
           itemCount: 0,
           errorMsg: '',
         });
@@ -272,7 +271,7 @@
     // Fallback when pdf.js is unavailable (e.g., offline without CDN)
     if (file.size > PDF_FALLBACK_MAX_BYTES) {
       throw new Error(
-        `PDF "${file.name}" melebihi 15 MB dan pdf.js tidak tersedia untuk memecah halaman.`
+        `PDF "${file.name}" exceeds 15 MB and pdf.js is unavailable to split it into pages.`
       );
     }
 
@@ -283,7 +282,7 @@
     return [
       {
         id: genId('page'),
-        fileName: `${file.name} (PDF langsung)`,
+        fileName: `${file.name} (direct PDF)`,
         sourceLabel: baseName,
         baseName,
         mimeType: 'application/pdf',
@@ -291,7 +290,7 @@
         previewUrl: '',
         checked: true,
         status: 'pending',
-        statusText: 'Siap (PDF)',
+        statusText: 'Ready (PDF)',
         itemCount: 0,
         errorMsg: '',
       },
@@ -301,7 +300,7 @@
   async function ingestHeicFile(file) {
     if (typeof window.heic2any !== 'function') {
       throw new Error(
-        `Library konverter HEIC tidak tersedia untuk membaca "${file.name}".`
+        `HEIC converter library is unavailable for reading "${file.name}".`
       );
     }
 
@@ -328,7 +327,7 @@
         previewUrl: normalized.previewUrl,
         checked: true,
         status: 'pending',
-        statusText: 'Siap',
+        statusText: 'Ready',
         itemCount: 0,
         errorMsg: '',
       });
@@ -340,14 +339,14 @@
   async function ingestTiffFile(file) {
     if (!window.UTIF) {
       throw new Error(
-        `Library decoder TIFF tidak tersedia untuk membaca "${file.name}".`
+        `TIFF decoder library is unavailable for reading "${file.name}".`
       );
     }
 
     const buf = await file.arrayBuffer();
     const ifds = window.UTIF.decode(buf);
     if (!ifds || ifds.length === 0) {
-      throw new Error(`File TIFF "${file.name}" kosong atau rusak.`);
+      throw new Error(`TIFF file "${file.name}" is empty or corrupt.`);
     }
 
     const baseName = stripExtension(file.name);
@@ -369,26 +368,26 @@
       tempCtx.putImageData(imgData, 0, 0);
 
       const jpeg = renderSourceToNormalizedJpeg(tempCanvas, w, h, MAX_IMAGE_DIM, 0.92);
-      const suffix = ifds.length > 1 ? ` (Hal ${i + 1}/${ifds.length})` : '';
+      const suffix = ifds.length > 1 ? ` (p.${i + 1}/${ifds.length})` : '';
 
       pages.push({
         id: genId('page'),
         fileName: file.name + suffix,
-        sourceLabel: ifds.length > 1 ? `${baseName} · H${i + 1}` : baseName,
+        sourceLabel: ifds.length > 1 ? `${baseName} · p${i + 1}` : baseName,
         baseName,
         mimeType: jpeg.mimeType,
         base64: jpeg.base64,
         previewUrl: jpeg.previewUrl,
         checked: true,
         status: 'pending',
-        statusText: 'Siap',
+        statusText: 'Ready',
         itemCount: 0,
         errorMsg: '',
       });
     }
 
     if (pages.length === 0) {
-      throw new Error(`Tidak ada halaman gambar valid pada "${file.name}".`);
+      throw new Error(`No valid image pages found in "${file.name}".`);
     }
 
     return pages;
@@ -429,14 +428,14 @@
           previewUrl: normalized.previewUrl,
           checked: true,
           status: 'pending',
-          statusText: 'Siap',
+          statusText: 'Ready',
           itemCount: 0,
           errorMsg: '',
         },
       ];
     }
 
-    throw new Error(`Format file "${file.name}" tidak didukung.`);
+    throw new Error(`Unsupported file format: "${file.name}".`);
   }
 
   async function handleIncomingFiles(fileList) {
@@ -449,7 +448,7 @@
 
     // Temporary feedback during heavy PDF/HEIC decoding
     el.queueSection.classList.remove('hidden');
-    el.queueSummary.textContent = 'Menyiapkan file...';
+    el.queueSummary.textContent = 'Preparing files...';
 
     for (const file of files) {
       try {
@@ -457,7 +456,7 @@
         state.pages.push(...newPages);
         addedCount += newPages.length;
       } catch (err) {
-        errors.push(err.message || `Gagal memproses ${file.name}`);
+        errors.push(err.message || `Failed to process ${file.name}`);
       }
     }
 
@@ -504,7 +503,7 @@
   function delayWithAbort(ms, signal) {
     return new Promise((resolve, reject) => {
       if (signal && signal.aborted) {
-        reject(new DOMException('Dibatalkan', 'AbortError'));
+        reject(new DOMException('Cancelled', 'AbortError'));
         return;
       }
       const timer = setTimeout(() => {
@@ -514,7 +513,7 @@
 
       function onAbort() {
         clearTimeout(timer);
-        reject(new DOMException('Dibatalkan', 'AbortError'));
+        reject(new DOMException('Cancelled', 'AbortError'));
       }
 
       if (signal) {
@@ -525,15 +524,15 @@
 
   function buildApiError(status, apiMsg) {
     const messages = {
-      400: 'Format dokumen atau permintaan tidak dapat diproses.',
-      500: 'Konfigurasi layanan AI belum tersedia atau terjadi kesalahan server.',
-      401: 'Konfigurasi akses AI di server belum valid.',
-      403: 'Akses layanan AI ditolak. Periksa konfigurasi server.',
-      413: 'Halaman terlalu besar untuk diproses. Coba unggah file dengan resolusi lebih rendah.',
-      429: 'Batas penggunaan AI tercapai. Coba lagi beberapa saat.',
-      503: 'Layanan AI sedang sibuk. Coba lagi beberapa saat.',
+      400: 'The document format or request could not be processed.',
+      500: 'The AI service configuration is unavailable or a server error occurred.',
+      401: 'The server AI access configuration is not valid.',
+      403: 'AI service access was denied. Check the server configuration.',
+      413: 'The page is too large to process. Try uploading a lower-resolution file.',
+      429: 'The AI usage limit was reached. Please try again in a moment.',
+      503: 'The AI service is busy. Please try again in a moment.',
     };
-    const err = new Error(messages[status] || apiMsg || `Permintaan gagal (HTTP ${status}).`);
+    const err = new Error(messages[status] || apiMsg || `Request failed (HTTP ${status}).`);
     err.httpStatus = status;
     err.fatal = [400, 401, 403, 404, 500].includes(status);
     return err;
@@ -550,20 +549,20 @@
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const context = canvas.getContext('2d');
-      if (!context) throw new Error('Tidak dapat menyiapkan gambar untuk dikirim.');
+      if (!context) throw new Error('Could not prepare the image for upload.');
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const encoded = canvas.toDataURL('image/jpeg', 0.78 - attempt * 0.07).split(',')[1];
       if (encoded.length <= 5_500_000) return { mimeType: 'image/jpeg', data: encoded };
       scale *= 0.78;
     }
-    throw new Error('Ukuran halaman masih terlalu besar setelah kompresi.');
+    throw new Error('The page is still too large after compression.');
   }
 
   async function callGeminiForPage(page, lastCategory, signal, onRetryWait) {
     const requestImage = await getRequestImage(page);
     const payload = { ...requestImage, lastCategory: lastCategory || '' };
     for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
-      if (signal && signal.aborted) throw new DOMException('Dibatalkan', 'AbortError');
+      if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
       const reqController = new AbortController();
       let timedOut = false;
       const onUserAbort = () => reqController.abort();
@@ -588,7 +587,7 @@
         }
         data = await resp.json().catch(() => null);
       } catch (fetchErr) {
-        if (signal && signal.aborted) throw new DOMException('Dibatalkan', 'AbortError');
+        if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
         if (timedOut) {
           if (attempt < RETRY_DELAYS_MS.length) {
             clearTimeout(timeoutId);
@@ -598,7 +597,7 @@
             await delayWithAbort(waitMs, signal);
             continue;
           }
-          throw new Error('Permintaan melewati batas waktu. Coba ulangi halaman ini.');
+          throw new Error('The request timed out. Please retry this page.');
         }
         throw fetchErr;
       } finally {
@@ -607,12 +606,12 @@
       }
       if (!resp.ok) throw buildApiError(resp.status, data?.error || data?.message);
       const parsed = data?.result;
-      if (!parsed || typeof parsed !== 'object') throw new Error('Respons ekstraksi tidak sesuai format.');
+      if (!parsed || typeof parsed !== 'object') throw new Error('The extraction response has an unexpected format.');
       if (!parsed.is_menu_page || !Array.isArray(parsed.items) || parsed.items.length === 0) return { isMenuPage: false, items: [] };
       const normalized = Utils.normalizeExtractedItems(parsed.items, lastCategory);
       return { isMenuPage: normalized.length > 0, items: normalized };
     }
-    throw new Error('Batas percobaan ulang terlampaui.');
+    throw new Error('Retry limit exceeded.');
   }
 
   function replaceRowsForPage(page, newItems) {
@@ -661,7 +660,7 @@
 
   async function processSinglePage(page, pageIndex, signal, lastCategoryRef) {
     page.status = 'processing';
-    page.statusText = 'Memproses...';
+    page.statusText = 'Processing...';
     page.errorMsg = '';
     renderQueue();
 
@@ -671,7 +670,7 @@
         lastCategoryRef.value,
         signal,
         (sec, code) => {
-          page.statusText = `Limit (${code}), tunggu ${sec}d...`;
+          page.statusText = `Limit (${code}), waiting ${sec}s...`;
           renderQueue();
         }
       );
@@ -680,12 +679,12 @@
         replaceRowsForPage(page, []);
         page.status = 'skip';
         page.itemCount = 0;
-        page.statusText = 'Bukan menu';
+        page.statusText = 'Not a menu';
       } else {
         replaceRowsForPage(page, result.items);
         page.status = 'done';
         page.itemCount = result.items.length;
-        page.statusText = `Selesai (${result.items.length})`;
+        page.statusText = `Done (${result.items.length})`;
         const lastItem = result.items[result.items.length - 1];
         if (lastItem && lastItem.kategori) {
           lastCategoryRef.value = lastItem.kategori;
@@ -694,13 +693,13 @@
     } catch (err) {
       if (err.name === 'AbortError') {
         page.status = 'pending';
-        page.statusText = 'Dibatalkan';
+        page.statusText = 'Cancelled';
         page.errorMsg = '';
         throw err;
       }
       page.status = 'error';
       page.statusText = 'Error';
-      page.errorMsg = err.message || 'Gagal mengekstrak';
+      page.errorMsg = err.message || 'Extraction failed';
       if (err.fatal) {
         throw err;
       }
@@ -722,7 +721,7 @@
     } else {
       const checkedPages = state.pages.filter((p) => p.checked);
       if (checkedPages.length === 0) {
-        showAlert('Centang minimal satu gambar atau halaman untuk diekstrak.', 'warn');
+        showAlert('Check at least one image or page to extract.', 'warn');
         return;
       }
 
@@ -755,7 +754,7 @@
       updateExtractionControls(
         i,
         targets.length,
-        `Memproses ${i + 1} dari ${targets.length}: ${page.fileName}`
+        `Processing ${i + 1} of ${targets.length}: ${page.fileName}`
       );
 
       try {
@@ -771,7 +770,7 @@
           break;
         }
         if (err.fatal) {
-          fatalErrorMsg = err.message || 'Terjadi kesalahan fatal pada API Gemini.';
+          fatalErrorMsg = err.message || 'A fatal Gemini API error occurred.';
           break;
         }
       }
@@ -779,7 +778,7 @@
       updateExtractionControls(
         i + 1,
         targets.length,
-        `Selesai ${i + 1} dari ${targets.length}`
+        `Completed ${i + 1} of ${targets.length}`
       );
     }
 
@@ -790,14 +789,14 @@
     renderResults();
 
     if (aborted) {
-      showAlert('Proses ekstraksi dibatalkan.', 'warn');
+      showAlert('Extraction cancelled.', 'warn');
     } else if (fatalErrorMsg) {
       showAlert(fatalErrorMsg, 'error');
     } else {
       const errorCount = targets.filter((p) => p.status === 'error').length;
       if (errorCount > 0) {
         showAlert(
-          `Ekstraksi selesai dengan ${errorCount} halaman error. Anda dapat klik "Ulangi" pada kartu yang error.`,
+          `Extraction finished with ${errorCount} failed page(s). Click "Retry" on any failed card to try again.`,
           'warn'
         );
       }
@@ -815,7 +814,7 @@
       el.progressWrap.classList.remove('hidden');
       progressTicker.done = doneCount;
       progressTicker.total = totalCount;
-      progressTicker.label = labelText || 'Memproses...';
+      progressTicker.label = labelText || 'Processing...';
       if (progressTicker.timerId === null) {
         progressTicker.startTime = Date.now();
         progressTicker.displayPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
@@ -828,7 +827,7 @@
     } else if (finished) {
       stopProgressTicker();
       progressTicker.displayPct = 100;
-      progressTicker.label = 'Selesai';
+      progressTicker.label = 'Done';
       el.progressBar.classList.remove('is-active');
       renderProgressUI();
       setTimeout(() => {
@@ -844,7 +843,7 @@
   const progressTicker = {
     timerId: null,
     startTime: 0,
-    label: 'Memproses...',
+    label: 'Processing...',
     done: 0,
     total: 0,
     displayPct: 0,
@@ -893,7 +892,7 @@
     el.queueSection.classList.remove('hidden');
     const checkedCount = state.pages.filter((p) => p.checked).length;
     const doneCount = state.pages.filter((p) => p.status === 'done').length;
-    el.queueSummary.textContent = `${state.pages.length} halaman/gambar · ${checkedCount} dipilih · ${doneCount} selesai`;
+    el.queueSummary.textContent = `${state.pages.length} pages/images · ${checkedCount} selected · ${doneCount} done`;
 
     el.pageGrid.innerHTML = '';
 
@@ -929,7 +928,7 @@
       checkbox.className = 'page-check';
       checkbox.checked = page.checked;
       checkbox.disabled = state.isExtracting;
-      checkbox.title = 'Sertakan halaman ini dalam ekstraksi';
+      checkbox.title = 'Include this page in extraction';
       checkbox.addEventListener('change', () => {
         page.checked = checkbox.checked;
         renderQueue();
@@ -940,7 +939,7 @@
       removeBtn.className = 'page-remove-btn';
       removeBtn.innerHTML = '&times;';
       removeBtn.disabled = state.isExtracting;
-      removeBtn.title = 'Hapus halaman ini';
+      removeBtn.title = 'Remove this page';
       removeBtn.addEventListener('click', () => {
         state.pages = state.pages.filter((p) => p.id !== page.id);
         state.rows = state.rows.filter((r) => r.pageId !== page.id);
@@ -979,8 +978,8 @@
         const retryBtn = document.createElement('button');
         retryBtn.type = 'button';
         retryBtn.className = 'retry-btn';
-        retryBtn.textContent = 'Ulangi';
-        retryBtn.title = 'Ekstrak ulang hanya halaman ini';
+        retryBtn.textContent = 'Retry';
+        retryBtn.title = 'Re-extract this page only';
         retryBtn.addEventListener('click', () => runExtraction(page.id));
         footer.appendChild(retryBtn);
       }
@@ -1016,20 +1015,9 @@
       btn.setAttribute('aria-pressed', String(active));
     }
 
-    el.thDpp.textContent = isInclude ? 'dpp (F−E)' : 'dpp (Harga Menu)';
-    el.thAfterTax.textContent = isInclude
-      ? 'Harga setelah pajak (Harga List)'
-      : 'Harga setelah pajak (D+E)';
+    // Highlight which column is the editable price input for the current mode
     el.thDpp.classList.toggle('th-input-col', !isInclude);
     el.thAfterTax.classList.toggle('th-input-col', isInclude);
-
-    if (isInclude) {
-      el.formulaInfoStrip.innerHTML =
-        'Mode <strong>Include</strong> (harga menu sudah termasuk pajak): <code>dpp</code> = <code>F2-E2</code>, <code>Pajak 10%</code> = <code>F2/11</code>, <code>Harga setelah pajak</code> = Harga dari list, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
-    } else {
-      el.formulaInfoStrip.innerHTML =
-        'Mode <strong>Exclude</strong> (harga menu belum termasuk pajak): <code>dpp</code> = Harga dari menu, <code>Pajak 10%</code> = <code>D2*0.1</code>, <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
-    }
   }
 
   function setTaxMode(mode) {
@@ -1050,6 +1038,81 @@
     return state.rows.slice();
   }
 
+  /**
+   * Parse an RFC 4180 CSV string (quoted fields, escaped quotes) into a 2D array of cells.
+   * Used only to render the CSV preview; the exported CSV string itself is untouched.
+   */
+  function parseCsvText(csv) {
+    const rows = [];
+    let cells = [];
+    let cell = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < csv.length; i++) {
+      const ch = csv[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (csv[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        cells.push(cell);
+        cell = '';
+      } else if (ch === '\n') {
+        cells.push(cell);
+        rows.push(cells);
+        cells = [];
+        cell = '';
+      } else if (ch !== '\r') {
+        cell += ch;
+      }
+    }
+    if (cell !== '' || cells.length > 0) {
+      cells.push(cell);
+      rows.push(cells);
+    }
+    return rows;
+  }
+
+  /**
+   * Render the built CSV string as a readable, spreadsheet-like table.
+   * This is a preview only — the CSV used for copy/download is built by Utils.buildCsv as-is.
+   */
+  function renderCsvPreview(csv) {
+    el.csvPreview.innerHTML = '';
+    if (!csv) return;
+
+    const rows = parseCsvText(csv);
+    if (rows.length === 0) return;
+
+    const table = document.createElement('table');
+    table.className = 'csv-preview-table';
+    table.setAttribute('aria-label', 'CSV preview');
+
+    rows.forEach((cells, rowIdx) => {
+      const tr = document.createElement('tr');
+      for (const cellText of cells) {
+        const cellNode = document.createElement(rowIdx === 0 ? 'th' : 'td');
+        cellNode.textContent = cellText;
+        if (rowIdx > 0 && cellText !== '' && (cellText[0] === '=' || /^[0-9]/.test(cellText))) {
+          cellNode.classList.add('is-num');
+        }
+        tr.appendChild(cellNode);
+      }
+      table.appendChild(tr);
+    });
+
+    el.csvPreview.appendChild(table);
+  }
+
   function updateSummaryAndCsvPreview() {
     const ordered = getOrderedRows();
     const categorySet = new Set(
@@ -1057,8 +1120,8 @@
         .map((r) => Utils.cleanCategory(r.kategori) || '')
         .filter(Boolean)
     );
-    el.resultsSummary.textContent = `${ordered.length} produk · ${categorySet.size} kategori`;
-    el.csvPreview.textContent = Utils.buildCsv(ordered, getCsvOptions());
+    el.resultsSummary.textContent = `${ordered.length} products · ${categorySet.size} categories`;
+    renderCsvPreview(Utils.buildCsv(ordered, getCsvOptions()));
   }
 
   function formatNumberCell(val) {
@@ -1069,7 +1132,7 @@
     if (state.rows.length === 0) {
       el.resultsSection.classList.add('hidden');
       el.resultTbody.innerHTML = '';
-      el.csvPreview.textContent = '';
+      el.csvPreview.innerHTML = '';
       return;
     }
 
@@ -1094,7 +1157,7 @@
       catInput.type = 'text';
       catInput.className = 'cell-input';
       catInput.value = row.kategori || '';
-      catInput.placeholder = 'KATEGORI';
+      catInput.placeholder = 'CATEGORY';
       catInput.addEventListener('input', () => {
         row.kategori = catInput.value;
         updateSummaryAndCsvPreview();
@@ -1119,7 +1182,7 @@
       nameInput.type = 'text';
       nameInput.className = 'cell-input';
       nameInput.value = row.Nama_Produk || '';
-      nameInput.placeholder = 'Nama produk';
+      nameInput.placeholder = 'Product name';
       nameInput.addEventListener('input', () => {
         row.Nama_Produk = nameInput.value;
         updateSummaryAndCsvPreview();
@@ -1210,8 +1273,8 @@
         const srcBtn = document.createElement('button');
         srcBtn.type = 'button';
         srcBtn.className = 'src-badge-btn';
-        srcBtn.textContent = row.sourceLabel || 'Sumber';
-        srcBtn.title = 'Klik untuk lihat gambar sumber: ' + pageRef.fileName;
+        srcBtn.textContent = row.sourceLabel || 'Source';
+        srcBtn.title = 'Click to view the source image: ' + pageRef.fileName;
         srcBtn.addEventListener('click', () => {
           openLightbox(pageRef.previewUrl, pageRef.fileName);
         });
@@ -1231,7 +1294,7 @@
       delBtn.type = 'button';
       delBtn.className = 'icon-btn';
       delBtn.innerHTML = '&times;';
-      delBtn.title = 'Hapus baris ini';
+      delBtn.title = 'Delete this row';
       delBtn.addEventListener('click', () => {
         state.rows = state.rows.filter((r) => r.id !== row.id);
         renderResults();
@@ -1275,7 +1338,7 @@
   function openLightbox(src, title) {
     if (!src) return;
     el.lightboxImg.src = src;
-    el.lightboxTitle.textContent = title || 'Pratinjau';
+    el.lightboxTitle.textContent = title || 'Preview';
     el.lightboxModal.classList.remove('hidden');
   }
 
@@ -1318,12 +1381,12 @@
     }
 
     if (copied) {
-      el.copyCsvBtn.textContent = 'Tersalin!';
+      el.copyCsvBtn.textContent = 'Copied!';
       setTimeout(() => {
         el.copyCsvBtn.textContent = prevText;
       }, 1800);
     } else {
-      showAlert('Gagal menyalin CSV otomatis. Silakan salin dari tab Pratinjau CSV.', 'warn');
+      showAlert('Could not copy the CSV automatically. Please copy it from the CSV Preview tab.', 'warn');
     }
   }
 
