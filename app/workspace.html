@@ -82,10 +82,13 @@
 
   <!-- Results section -->
   <section id="resultsSection" class="card results-card hidden" aria-label="Menu extraction results">
-    <div class="section-header">
-      <div>
-        <h2>Extraction Results</h2>
-        <p id="resultsSummary" class="section-sub">0 products &middot; 0 categories</p>
+    <div class="section-header results-header">
+      <div class="results-title">
+        <div>
+          <h2>Extraction Results</h2>
+          <p id="resultsSummary" class="section-sub">0 products &middot; 0 categories</p>
+        </div>
+        <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Add Row</button>
       </div>
       <div class="results-controls">
         <div class="tax-mode-field">
@@ -95,6 +98,7 @@
             <button type="button" id="taxModeIncludeBtn" class="seg-btn" data-tax-mode="include" aria-pressed="false">Include</button>
           </div>
         </div>
+        <span class="controls-divider" aria-hidden="true"></span>
         <label class="checkbox-label">
           <input type="checkbox" id="groupCategoryCheckbox" checked />
           <span>Group same categories</span>
@@ -103,7 +107,6 @@
           <input type="checkbox" id="excelFormulaCheckbox" />
           <span>Excel Formulas</span>
         </label>
-        <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Add Row</button>
       </div>
     </div>
 
@@ -128,13 +131,13 @@
         <table id="resultTable">
           <thead>
             <tr>
-              <th class="col-code">Code</th>
-              <th class="col-cat">Category</th>
-              <th class="col-name">Product Name</th>
-              <th class="col-dpp th-input-col" id="thDpp">dpp</th>
-              <th class="col-tax">Tax</th>
-              <th class="col-after" id="thAfterTax">Price After Tax</th>
-              <th class="col-src">Source</th>
+              <th class="col-code">Kode</th>
+              <th class="col-cat">Kategori</th>
+              <th class="col-name">Nama Produk</th>
+              <th class="col-dpp th-input-col" id="thDpp">DPP</th>
+              <th class="col-tax">Pajak</th>
+              <th class="col-after" id="thAfterTax">Harga Setelah Pajak</th>
+              <th class="col-src">Sumber</th>
               <th class="col-act" aria-label="Actions"></th>
             </tr>
           </thead>
