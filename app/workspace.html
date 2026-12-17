@@ -1,18 +1,23 @@
 <div class="app-shell">
   <header class="workspace-header">
     <div class="brand-lockup">
-      <span class="brand-mark">M</span>
-      <span>EKSTRAKSI MENU</span>
-    </div>
-    <div class="header-meta">
-      <span class="status-dot"></span>
-      <span>SIAP DIGUNAKAN</span>
+      <svg class="brand-mark" width="27" height="27" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#242622"/>
+        <rect x="12" y="19" width="16" height="4" rx="2" fill="#fffefa"/>
+        <rect x="12" y="28" width="16" height="4" rx="2" fill="#fffefa"/>
+        <rect x="12" y="37" width="10" height="4" rx="2" fill="#fffefa"/>
+        <rect x="36" y="17" width="11" height="11" rx="3" stroke="#fffefa" stroke-width="3" fill="none"/>
+        <rect x="51" y="17" width="11" height="11" rx="3" stroke="#fffefa" stroke-width="3" fill="none"/>
+        <rect x="36" y="32" width="11" height="11" rx="3" stroke="#fffefa" stroke-width="3" fill="none"/>
+        <rect x="51" y="32" width="11" height="11" rx="3" fill="#7d906a"/>
+      </svg>
+      <span>MENU EXTRACTION</span>
     </div>
     <div class="header-copy">
-      <p class="eyebrow">EKSTRAKSI DATA MENU</p>
-      <h1>Dari menu menjadi<br /><em>data terstruktur.</em></h1>
+      <p class="eyebrow">MENU DATA EXTRACTION</p>
+      <h1>From menus to<br /><em>structured data.</em></h1>
       <p class="header-description">
-        Ekstrak, periksa, dan siapkan data menu restoran dalam satu alur kerja yang rapi.
+        Extract, review, and prepare restaurant menu data in one clean workflow.
       </p>
     </div>
   </header>
@@ -20,12 +25,12 @@
   <!-- Notification banner -->
   <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite">
     <span id="alertMessage"></span>
-    <button type="button" id="closeAlertBtn" class="icon-btn" aria-label="Tutup notifikasi">&times;</button>
+    <button type="button" id="closeAlertBtn" class="icon-btn" aria-label="Dismiss notification">&times;</button>
   </div>
 
   <!-- Upload dropzone -->
   <section class="card upload-card">
-    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Area unggah gambar atau PDF menu">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Menu image or PDF upload area">
       <input
         type="file"
         id="fileInput"
@@ -40,31 +45,31 @@
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
       </div>
-      <p class="dropzone-title">Lepaskan dokumen menu di sini</p>
+      <p class="dropzone-title">Drop menu documents here</p>
       <p class="dropzone-sub">
-        Pilih file atau seret ke area ini. Tempel gambar langsung dengan Ctrl + V. PDF akan dipisah otomatis per halaman.
+        Choose files or drag them onto this area. Paste images directly with Ctrl + V. PDFs are split into pages automatically.
       </p>
     </div>
   </section>
 
   <!-- Queue / pages section -->
-  <section id="queueSection" class="card queue-card hidden" aria-label="Antrean file dan halaman">
+  <section id="queueSection" class="card queue-card hidden" aria-label="File and page queue">
     <div class="section-header">
       <div>
-        <h2>Antrean Halaman &amp; Gambar</h2>
-        <p id="queueSummary" class="section-sub">0 item</p>
+        <h2>Pages &amp; Images</h2>
+        <p id="queueSummary" class="section-sub">0 items</p>
       </div>
       <div class="action-bar">
-        <button type="button" id="addMoreBtn" class="btn btn-secondary btn-sm">+ Tambah File</button>
-        <button type="button" id="clearQueueBtn" class="btn btn-ghost btn-sm">Bersihkan</button>
-        <button type="button" id="cancelBtn" class="btn btn-danger btn-sm hidden">Batal</button>
-        <button type="button" id="extractBtn" class="btn btn-primary">Ekstrak Menu</button>
+        <button type="button" id="addMoreBtn" class="btn btn-secondary btn-sm">+ Add Files</button>
+        <button type="button" id="clearQueueBtn" class="btn btn-ghost btn-sm">Clear</button>
+        <button type="button" id="cancelBtn" class="btn btn-danger btn-sm hidden">Cancel</button>
+        <button type="button" id="extractBtn" class="btn btn-primary">Extract Menu</button>
       </div>
     </div>
 
     <div id="progressWrap" class="progress-wrap hidden">
       <div class="progress-meta">
-        <span id="progressText">Memproses...</span>
+        <span id="progressText">Processing...</span>
         <span id="progressPercent">0%</span>
       </div>
       <div class="progress-track">
@@ -76,15 +81,15 @@
   </section>
 
   <!-- Results section -->
-  <section id="resultsSection" class="card results-card hidden" aria-label="Hasil ekstraksi menu">
+  <section id="resultsSection" class="card results-card hidden" aria-label="Menu extraction results">
     <div class="section-header">
       <div>
-        <h2>Hasil Ekstraksi</h2>
-        <p id="resultsSummary" class="section-sub">0 produk &middot; 0 kategori</p>
+        <h2>Extraction Results</h2>
+        <p id="resultsSummary" class="section-sub">0 products &middot; 0 categories</p>
       </div>
       <div class="results-controls">
         <div class="tax-mode-field">
-          <span class="tax-mode-label" id="taxModeLabel">Pajak</span>
+          <span class="tax-mode-label" id="taxModeLabel">Tax</span>
           <div class="segmented" role="group" aria-labelledby="taxModeLabel">
             <button type="button" id="taxModeExcludeBtn" class="seg-btn active" data-tax-mode="exclude" aria-pressed="true">Exclude</button>
             <button type="button" id="taxModeIncludeBtn" class="seg-btn" data-tax-mode="include" aria-pressed="false">Include</button>
@@ -92,33 +97,28 @@
         </div>
         <label class="checkbox-label">
           <input type="checkbox" id="groupCategoryCheckbox" checked />
-          <span>Gabungkan kategori sama</span>
+          <span>Group same categories</span>
         </label>
-        <label class="checkbox-label" title="Ekspor kolom pajak sebagai rumus Excel (=D2*0.1, =F2/11, dll.) alih-alih angka hasil hitung">
+        <label class="checkbox-label" title="Export tax columns as Excel formulas instead of calculated numbers">
           <input type="checkbox" id="excelFormulaCheckbox" />
-          <span>Rumus Excel</span>
+          <span>Excel Formulas</span>
         </label>
-        <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Tambah Baris</button>
+        <button type="button" id="addRowBtn" class="btn btn-secondary btn-sm">+ Add Row</button>
       </div>
-    </div>
-
-    <div id="formulaInfoStrip" class="info-strip">
-      Mode <strong>Exclude</strong> (harga menu belum termasuk pajak): <code>dpp</code> = Harga menu, <code>Pajak 10%</code> = <code>D2*0.1</code>,
-      <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.
     </div>
 
     <div class="tabs-bar">
       <div class="tabs" role="tablist">
         <button type="button" id="tabTableBtn" class="tab-btn active" role="tab" aria-selected="true">
-          Tabel (Edit)
+          Table (Edit)
         </button>
         <button type="button" id="tabCsvBtn" class="tab-btn" role="tab" aria-selected="false">
-          Pratinjau CSV
+          CSV Preview
         </button>
       </div>
       <div class="export-actions">
-        <button type="button" id="copyCsvBtn" class="btn btn-secondary btn-sm">Salin CSV</button>
-        <button type="button" id="downloadCsvBtn" class="btn btn-primary btn-sm">Unduh .csv</button>
+        <button type="button" id="copyCsvBtn" class="btn btn-secondary btn-sm">Copy CSV</button>
+        <button type="button" id="downloadCsvBtn" class="btn btn-primary btn-sm">Download .csv</button>
       </div>
     </div>
 
@@ -128,14 +128,14 @@
         <table id="resultTable">
           <thead>
             <tr>
-              <th class="col-code">item_code</th>
-              <th class="col-cat">kategori</th>
-              <th class="col-name">Nama_Produk</th>
-              <th class="col-dpp th-input-col" id="thDpp">dpp (Harga Menu)</th>
-              <th class="col-tax">Pajak 10%</th>
-              <th class="col-after" id="thAfterTax">Harga setelah pajak (D+E)</th>
-              <th class="col-src">Sumber</th>
-              <th class="col-act" aria-label="Aksi"></th>
+              <th class="col-code">Code</th>
+              <th class="col-cat">Category</th>
+              <th class="col-name">Product Name</th>
+              <th class="col-dpp th-input-col" id="thDpp">dpp</th>
+              <th class="col-tax">Tax</th>
+              <th class="col-after" id="thAfterTax">Price After Tax</th>
+              <th class="col-src">Source</th>
+              <th class="col-act" aria-label="Actions"></th>
             </tr>
           </thead>
           <tbody id="resultTbody"></tbody>
@@ -143,23 +143,23 @@
       </div>
     </div>
 
-    <!-- Raw CSV preview view -->
+    <!-- CSV preview view -->
     <div id="csvPanel" class="tab-panel hidden">
-      <pre id="csvPreview" class="csv-preview"></pre>
+      <div id="csvPreview" class="csv-preview"></div>
     </div>
   </section>
 </div>
 
 <!-- Lightbox modal for source preview -->
-<div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau gambar sumber">
+<div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Source image preview">
   <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
   <div class="lightbox-content">
     <div class="lightbox-header">
-      <span id="lightboxTitle">Pratinjau</span>
-      <button type="button" id="lightboxCloseBtn" class="icon-btn" aria-label="Tutup pratinjau">&times;</button>
+      <span id="lightboxTitle">Preview</span>
+      <button type="button" id="lightboxCloseBtn" class="icon-btn" aria-label="Close preview">&times;</button>
     </div>
     <div class="lightbox-body">
-      <img id="lightboxImg" src="" alt="Pratinjau halaman menu" />
+      <img id="lightboxImg" src="" alt="Menu page preview" />
     </div>
   </div>
 </div>
