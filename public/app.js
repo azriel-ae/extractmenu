@@ -813,12 +813,71 @@
 
     if (running) {
       el.progressWrap.classList.remove('hidden');
-      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-      el.progressText.textContent = labelText || 'Memproses...';
-      el.progressPercent.textContent = pct + '%';
-      el.progressBar.style.width = pct + '%';
+      progressTicker.done = doneCount;
+      progressTicker.total = totalCount;
+      progressTicker.label = labelText || 'Memproses...';
+      if (progressTicker.timerId === null) {
+        progressTicker.startTime = Date.now();
+        progressTicker.displayPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
+        progressTicker.timerId = setInterval(tickProgress, 150);
+      }
+      const donePct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
+      if (progressTicker.displayPct < donePct) progressTicker.displayPct = donePct;
+      el.progressBar.classList.add('is-active');
+      renderProgressUI();
     } else if (finished) {
-      el.progressWrap.classList.add('hidden');
+      stopProgressTicker();
+      progressTicker.displayPct = 100;
+      progressTicker.label = 'Selesai';
+      el.progressBar.classList.remove('is-active');
+      renderProgressUI();
+      setTimeout(() => {
+        if (!state.isExtracting) el.progressWrap.classList.add('hidden');
+      }, 500);
+    }
+  }
+
+  // --- Animated progress ---
+  // While the AI processes a page, the bar creeps toward ~85% of that page's share
+  // so users always see movement, then snaps to the completed share when it finishes.
+
+  const progressTicker = {
+    timerId: null,
+    startTime: 0,
+    label: 'Memproses...',
+    done: 0,
+    total: 0,
+    displayPct: 0,
+  };
+
+  function renderProgressUI() {
+    const total = progressTicker.total;
+    const pct = total > 0 ? Math.round(progressTicker.displayPct) : 0;
+    const elapsed = Math.max(0, Math.round((Date.now() - progressTicker.startTime) / 1000));
+    el.progressText.textContent = `${progressTicker.label} · ${elapsed}s`;
+    el.progressPercent.textContent = pct + '%';
+    el.progressBar.style.width = progressTicker.displayPct + '%';
+  }
+
+  function tickProgress() {
+    const total = progressTicker.total;
+    if (total > 0) {
+      const cap = ((progressTicker.done + 0.85) / total) * 100;
+      const remaining = cap - progressTicker.displayPct;
+      if (remaining > 0.05) {
+        progressTicker.displayPct = Math.min(
+          cap,
+          progressTicker.displayPct + Math.max(remaining * 0.045, 0.15)
+        );
+      }
+    }
+    renderProgressUI();
+  }
+
+  function stopProgressTicker() {
+    if (progressTicker.timerId !== null) {
+      clearInterval(progressTicker.timerId);
+      progressTicker.timerId = null;
     }
   }
 
@@ -966,10 +1025,10 @@
 
     if (isInclude) {
       el.formulaInfoStrip.innerHTML =
-        'Mode <strong>Include PPN</strong>: <code>dpp</code> = <code>F2-E2</code>, <code>Pajak 10%</code> = <code>F2/11</code>, <code>Harga setelah pajak</code> = Harga dari list, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
+        'Mode <strong>Include</strong> (harga menu sudah termasuk pajak): <code>dpp</code> = <code>F2-E2</code>, <code>Pajak 10%</code> = <code>F2/11</code>, <code>Harga setelah pajak</code> = Harga dari list, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
     } else {
       el.formulaInfoStrip.innerHTML =
-        'Mode <strong>Exclude PPN</strong>: <code>dpp</code> = Harga dari menu, <code>Pajak 10%</code> = <code>D2*0.1</code>, <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
+        'Mode <strong>Exclude</strong> (harga menu belum termasuk pajak): <code>dpp</code> = Harga dari menu, <code>Pajak 10%</code> = <code>D2*0.1</code>, <code>Harga setelah pajak</code> = <code>D2+E2</code>, <code>item_code</code> otomatis 1..N, <code>non_tax</code> dikosongkan.';
     }
   }
 
@@ -1264,7 +1323,7 @@
         el.copyCsvBtn.textContent = prevText;
       }, 1800);
     } else {
-      showAlert('Gagal menyalin CSV otomatis. Silakan salin dari tab Preview CSV.', 'warn');
+      showAlert('Gagal menyalin CSV otomatis. Silakan salin dari tab Pratinjau CSV.', 'warn');
     }
   }
 
