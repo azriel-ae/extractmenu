@@ -13,7 +13,7 @@
       script.src = src;
       script.async = false;
       script.onload = resolve;
-      script.onerror = () => reject(new Error('Gagal memuat dependensi: ' + src));
+      script.onerror = () => reject(new Error('Failed to load dependency: ' + src));
       document.body.appendChild(script);
     });
   }
@@ -24,10 +24,10 @@
       const alert = document.getElementById('alertBanner');
       const message = document.getElementById('alertMessage');
       if (alert && message) {
-        message.textContent = error.message + '. Muat ulang halaman setelah koneksi tersedia.';
+        message.textContent = error.message + '. Reload the page once your connection is available.';
         alert.classList.remove('hidden');
         alert.classList.add('is-error');
       }
     }
-  })();
+  })
 })();
